@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# SQLite database files
+*.sqlite
+
+# Backend build and dependency folders
+server/dist
+server/node_modules
+server/.env
