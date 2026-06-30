@@ -4,9 +4,16 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const dotenv = require("dotenv");
 const { initDb } = require("./db.cjs");
-const { getProfileDetails } = require("./controllers/profileController.cjs");
+const { getProfileDetails, searchCachedProfiles } = require("./controllers/profileController.cjs");
 const { signup, login } = require("./controllers/authController.cjs");
 const { authenticateToken } = require("./middleware/authMiddleware.cjs");
+const { authenticateAdminToken } = require("./middleware/adminMiddleware.cjs");
+const { 
+  adminLogin, 
+  changeAdminPassword, 
+  getEnvFile, 
+  updateEnvFile 
+} = require("./controllers/adminController.cjs");
 const { 
   getCampaignList, 
   addInfluencerToCampaign, 
@@ -60,13 +67,23 @@ const authRateLimiter = rateLimit({
 
 // Apply rate limiter specifically to authentication endpoints
 app.use("/api/auth", authRateLimiter);
+app.use("/api/admin/login", authRateLimiter);
 
 // Public Influencer profile endpoints
 app.get("/api/profiles/:username", getProfileDetails);
 
+// Cache search endpoint (queries local database first)
+app.get("/api/search", searchCachedProfiles);
+
 // Authentication endpoints
 app.post("/api/auth/signup", signup);
 app.post("/api/auth/login", login);
+
+// Admin-specific endpoints
+app.post("/api/admin/login", adminLogin);
+app.post("/api/admin/change-password", authenticateAdminToken, changeAdminPassword);
+app.get("/api/admin/env", authenticateAdminToken, getEnvFile);
+app.post("/api/admin/env", authenticateAdminToken, updateEnvFile);
 
 // Secured Campaign selections endpoints
 app.get("/api/campaign", authenticateToken, getCampaignList);

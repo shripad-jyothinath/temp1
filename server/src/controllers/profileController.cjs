@@ -128,6 +128,48 @@ async function getProfileDetails(req, res) {
   }
 }
 
+async function searchCachedProfiles(req, res) {
+  const query = req.query.q || "";
+  const limit = parseInt(req.query.limit) || 10;
+  const offset = parseInt(req.query.offset) || 0;
+
+  try {
+    const db = await getDb();
+    let rows;
+
+    if (query.trim() === "") {
+      // Retrieve recent profiles if search query is empty
+      rows = await db.all(
+        "SELECT username, platform, user_profile FROM profiles ORDER BY lastScraped DESC LIMIT ? OFFSET ?",
+        [limit, offset]
+      );
+    } else {
+      const searchPattern = `%${query.trim().toLowerCase()}%`;
+      rows = await db.all(
+        "SELECT username, platform, user_profile FROM profiles WHERE username LIKE ? ORDER BY lastScraped DESC LIMIT ? OFFSET ?",
+        [searchPattern, limit, offset]
+      );
+    }
+
+    const list = rows.map((r) => {
+      const parsed = JSON.parse(r.user_profile);
+      return {
+        ...parsed,
+        platform: r.platform,
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      list,
+    });
+  } catch (error) {
+    console.error("[Profile Controller] Search execution error:", error);
+    return res.status(500).json({ success: false, message: "Search transaction failed." });
+  }
+}
+
 module.exports = {
   getProfileDetails,
+  searchCachedProfiles,
 };

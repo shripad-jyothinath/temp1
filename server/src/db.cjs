@@ -1,6 +1,7 @@
 const sqlite3 = require("sqlite3");
 const { open } = require("sqlite");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 
 let dbInstance = null;
 
@@ -22,7 +23,7 @@ async function getDb() {
 }
 
 /**
- * Creates the profiles, users, and campaigns tables if they do not exist.
+ * Creates the profiles, users, campaigns, and admins tables if they do not exist.
  */
 async function initDb() {
   const db = await getDb();
@@ -61,6 +62,27 @@ async function initDb() {
       FOREIGN KEY(username) REFERENCES users(username) ON DELETE CASCADE
     );
   `);
+
+  // Create admins table
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS admins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      hashed_username TEXT NOT NULL,
+      hashed_password TEXT NOT NULL
+    );
+  `);
+
+  // Auto-seed default admin account if empty
+  const adminCount = await db.get("SELECT COUNT(*) as count FROM admins");
+  if (adminCount.count === 0) {
+    const hashedUsername = await bcrypt.hash("admin", 10);
+    const hashedPassword = await bcrypt.hash("admin1234", 10);
+    await db.run(
+      "INSERT INTO admins (hashed_username, hashed_password) VALUES (?, ?)",
+      [hashedUsername, hashedPassword]
+    );
+    console.log("[SQLite] Seeded default admin credentials successfully (both hashed via bcrypt).");
+  }
 
   console.log("[SQLite] Database connection established and tables verified.");
 }
