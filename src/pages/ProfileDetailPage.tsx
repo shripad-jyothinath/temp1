@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
-import type { FullUserProfile, ProfileDetailResponse } from "@/types";
+import type { FullUserProfile } from "@/types";
 import { formatEngagementRate, formatFollowers } from "@/utils/formatters";
-import { loadProfileByUsername } from "@/utils/profileLoader";
 import { useInfluencerStore } from "@/store/useInfluencerStore";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/services/api";
+import { toast } from "sonner";
 import { 
   ArrowLeft, Plus, Check, Trash2, MapPin, 
   Heart, MessageCircle, Eye, User, Compass
@@ -27,30 +28,14 @@ export function ProfileDetailPage() {
     ? platformParam
     : "unknown";
   const platform = (platformKey !== "unknown") ? platformKey : undefined;
-  const [profileData, setProfileData] = useState<ProfileDetailResponse | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  // TanStack Query client-side cache-first detail fetch
+  const { data: profileData, isLoading, isError, error } = useQuery({
+    queryKey: ["profile", username],
+    queryFn: () => api.fetchProfileDetails(username!),
+    enabled: !!username,
+  });
 
   const { selectedInfluencers, addInfluencer, removeInfluencer } = useInfluencerStore();
-
-  useEffect(() => {
-    if (!username) return;
-    
-    let active = true;
-    setTimeout(() => {
-      if (active) setLoaded(false);
-    }, 0);
-
-    loadProfileByUsername(username).then((data) => {
-      if (active) {
-        setProfileData(data);
-        setLoaded(true);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [username]);
 
   if (!username) {
     return (
@@ -65,7 +50,7 @@ export function ProfileDetailPage() {
     );
   }
 
-  if (!loaded) {
+  if (isLoading) {
     return (
       <Layout title={`@${username}`}>
         <div className="flex flex-col items-center justify-center py-20">
@@ -76,11 +61,13 @@ export function ProfileDetailPage() {
     );
   }
 
-  if (!profileData) {
+  if (isError || !profileData) {
     return (
       <Layout title={`@${username}`}>
         <div className="glass rounded-2xl p-8 text-center max-w-md mx-auto my-8">
-          <p className="text-red-500 font-bold mb-4">Could not retrieve details for @{username}.</p>
+          <p className="text-red-500 font-bold mb-4">
+            {error instanceof Error ? error.message : `Could not retrieve details for @${username}.`}
+          </p>
           <Link to="/" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md">
             Back to search
           </Link>
@@ -95,6 +82,7 @@ export function ProfileDetailPage() {
   const handleAddRemove = () => {
     if (isSelected) {
       removeInfluencer(user.user_id);
+      toast.info(`Removed @${user.username} from campaign.`);
     } else {
       addInfluencer({
         user_id: user.user_id,
@@ -107,6 +95,7 @@ export function ProfileDetailPage() {
         engagement_rate: user.engagement_rate,
         platform
       });
+      toast.success(`Added @${user.username} to campaign.`);
     }
   };
 

@@ -4,6 +4,7 @@ import type { Platform, UserProfileSummary } from "@/types";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { formatFollowers } from "@/utils/formatters";
 import { useInfluencerStore } from "@/store/useInfluencerStore";
+import { toast } from "sonner";
 
 interface ProfileCardProps {
   profile: UserProfileSummary;
@@ -57,8 +58,10 @@ export function ProfileCard({
     e.stopPropagation(); // Avoid triggering navigation
     if (isSelected) {
       removeInfluencer(profile.user_id);
+      toast.info(`Removed @${profile.username} from campaign.`);
     } else {
       addInfluencer({ ...profile, platform });
+      toast.success(`Added @${profile.username} to campaign.`);
     }
   };
 
