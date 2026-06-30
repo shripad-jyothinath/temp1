@@ -18,9 +18,10 @@ export function AuthModal() {
     setError("");
     setLoading(true);
 
+    const baseApi = import.meta.env.VITE_API_URL || "http://localhost:5000";
     const url = isSignUp 
-      ? "http://localhost:5000/api/auth/signup" 
-      : "http://localhost:5000/api/auth/login";
+      ? `${baseApi}/api/auth/signup` 
+      : `${baseApi}/api/auth/login`;
 
     try {
       const res = await fetch(url, {
