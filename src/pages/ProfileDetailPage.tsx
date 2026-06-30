@@ -35,7 +35,7 @@ export function ProfileDetailPage() {
     enabled: !!username,
   });
 
-  const { selectedInfluencers, addInfluencer, removeInfluencer } = useInfluencerStore();
+  const { selectedInfluencers, addInfluencer, removeInfluencer, token, setAuthModalOpen } = useInfluencerStore();
 
   if (!username) {
     return (
@@ -84,6 +84,11 @@ export function ProfileDetailPage() {
       removeInfluencer(user.user_id);
       toast.info(`Removed @${user.username} from campaign.`);
     } else {
+      if (!token) {
+        setAuthModalOpen(true);
+        toast.info("Please sign in or sign up to add creators to your campaign.");
+        return;
+      }
       addInfluencer({
         user_id: user.user_id,
         username: user.username,

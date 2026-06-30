@@ -22,11 +22,12 @@ async function getDb() {
 }
 
 /**
- * Creates the profiles table structure if it does not already exist.
+ * Creates the profiles, users, and campaigns tables if they do not exist.
  */
 async function initDb() {
   const db = await getDb();
 
+  // Create profiles cache table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS profiles (
       username TEXT PRIMARY KEY,
@@ -36,6 +37,28 @@ async function initDb() {
       top_posts TEXT,
       similar_users TEXT,
       lastScraped DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // Create users authentication table
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      username TEXT PRIMARY KEY,
+      password TEXT NOT NULL,
+      createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // Create user campaign selections table
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS campaigns (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      influencer_data TEXT NOT NULL,
+      createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(username, user_id),
+      FOREIGN KEY(username) REFERENCES users(username) ON DELETE CASCADE
     );
   `);
 

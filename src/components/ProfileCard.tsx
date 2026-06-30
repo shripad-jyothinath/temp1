@@ -45,7 +45,7 @@ export function ProfileCard({
   onProfileClick,
 }: ProfileCardProps) {
   const navigate = useNavigate();
-  const { selectedInfluencers, addInfluencer, removeInfluencer } = useInfluencerStore();
+  const { selectedInfluencers, addInfluencer, removeInfluencer, token, setAuthModalOpen } = useInfluencerStore();
 
   const isSelected = selectedInfluencers.some((p) => p.user_id === profile.user_id);
 
@@ -60,6 +60,11 @@ export function ProfileCard({
       removeInfluencer(profile.user_id);
       toast.info(`Removed @${profile.username} from campaign.`);
     } else {
+      if (!token) {
+        setAuthModalOpen(true);
+        toast.info("Please sign in or sign up to add creators to your campaign.");
+        return;
+      }
       addInfluencer({ ...profile, platform });
       toast.success(`Added @${profile.username} to campaign.`);
     }

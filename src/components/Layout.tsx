@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, Users } from "lucide-react";
+import { Sparkles, Users, LogIn, LogOut } from "lucide-react";
 import { useInfluencerStore } from "@/store/useInfluencerStore";
 
 interface LayoutProps {
@@ -10,6 +10,9 @@ interface LayoutProps {
 
 export function Layout({ children, title }: LayoutProps) {
   const selectedCount = useInfluencerStore((state) => state.selectedInfluencers.length);
+  const currentUser = useInfluencerStore((state) => state.currentUser);
+  const logoutUser = useInfluencerStore((state) => state.logoutUser);
+  const setAuthModalOpen = useInfluencerStore((state) => state.setAuthModalOpen);
 
   return (
     <div className="flex flex-col min-h-screen px-4 md:px-8 py-6 w-full text-left">
@@ -23,10 +26,10 @@ export function Layout({ children, title }: LayoutProps) {
           </span>
         </Link>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link 
             to="/" 
-            className="text-sm font-semibold hover:text-indigo-500 transition-colors text-gray-500 dark:text-gray-400"
+            className="text-sm font-semibold hover:text-indigo-500 transition-colors text-gray-500 dark:text-gray-400 mr-2"
           >
             Explore
           </Link>
@@ -34,6 +37,31 @@ export function Layout({ children, title }: LayoutProps) {
             <Users className="w-3.5 h-3.5" />
             <span>Campaign: {selectedCount}</span>
           </div>
+
+          <div className="h-4 w-px bg-gray-200 dark:bg-gray-800 mx-1" />
+
+          {currentUser ? (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                @{currentUser}
+              </span>
+              <button
+                onClick={logoutUser}
+                className="p-1.5 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all cursor-pointer"
+                title="Log Out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setAuthModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-600 text-gray-700 hover:text-white dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-indigo-600 dark:hover:text-white text-xs font-bold transition-all duration-200 cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+          )}
         </div>
       </header>
       

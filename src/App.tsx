@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SearchPage } from "@/pages/SearchPage";
 import { ProfileDetailPage } from "@/pages/ProfileDetailPage";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AuthModal } from "@/components/AuthModal";
 import { Toaster } from "sonner";
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
           <Route path="/profile/:username" element={<ProfileDetailPage />} />
         </Routes>
       </BrowserRouter>
+      <AuthModal />
       <Toaster position="top-right" richColors closeButton />
     </ErrorBoundary>
   );
