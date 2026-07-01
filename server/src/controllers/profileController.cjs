@@ -65,30 +65,94 @@ async function getProfileDetails(req, res) {
     */
 
     // Simulated Scraper Ingestion payload structure
+    const parsedOldProfile = row?.user_profile ? JSON.parse(row.user_profile) : {};
     const userProfileObj = {
-      user_id: `userId_${Date.now()}`,
+      type: platform,
+      user_id: parsedOldProfile.user_id || `userId_${Date.now()}`,
       username: username,
       url: `https://${platform}.com/${username}`,
-      picture: row?.user_profile ? JSON.parse(row.user_profile).picture : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150",
-      fullname: row?.user_profile ? JSON.parse(row.user_profile).fullname : `${username} Creator`,
-      is_verified: true,
-      followers: row?.user_profile ? JSON.parse(row.user_profile).followers : 500000,
-      engagement_rate: row?.user_profile ? JSON.parse(row.user_profile).engagement_rate : 0.038,
-      avg_views: row?.user_profile ? JSON.parse(row.user_profile).avg_views : 25000,
-    };
-
-    const audienceFollowersObj = row?.audience_followers ? JSON.parse(row.audience_followers) : {
-      data: {
-        audience_genders: [{ code: "MALE", weight: 0.42 }, { code: "FEMALE", weight: 0.58 }],
-        audience_ages: [{ code: "18-24", weight: 0.35 }, { code: "25-34", weight: 0.45 }],
-        audience_geo: {
-          countries: [{ name: "United States", weight: 0.55, code: "US" }]
+      picture: parsedOldProfile.picture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150",
+      fullname: parsedOldProfile.fullname || `${username} Creator`,
+      description: parsedOldProfile.description || `Welcome to my official ${platform} page! Business inquiries: contact@${username}.com`,
+      is_verified: parsedOldProfile.is_verified !== undefined ? parsedOldProfile.is_verified : true,
+      gender: parsedOldProfile.gender || "MALE",
+      age_group: parsedOldProfile.age_group || "18-24",
+      followers: parsedOldProfile.followers || 750000,
+      posts_count: parsedOldProfile.posts_count || 320,
+      engagements: parsedOldProfile.engagements || 28500,
+      engagement_rate: parsedOldProfile.engagement_rate || 0.038,
+      avg_likes: parsedOldProfile.avg_likes || 27000,
+      avg_comments: parsedOldProfile.avg_comments || 1500,
+      avg_views: parsedOldProfile.avg_views || 120000,
+      geo: parsedOldProfile.geo || {
+        country: {
+          name: "United States",
+          code: "US"
         }
       }
     };
 
-    const topPostsObj = row?.top_posts ? JSON.parse(row.top_posts) : [];
-    const similarUsersObj = row?.similar_users ? JSON.parse(row.similar_users) : [];
+    const audienceFollowersObj = row?.audience_followers ? JSON.parse(row.audience_followers) : {
+      data: {
+        audience_genders: [
+          { code: "MALE", weight: 0.42 },
+          { code: "FEMALE", weight: 0.58 }
+        ],
+        audience_ages: [
+          { code: "18-24", weight: 0.35 },
+          { code: "25-34", weight: 0.45 },
+          { code: "35-44", weight: 0.15 },
+          { code: "45-54", weight: 0.05 }
+        ],
+        audience_geo: {
+          countries: [
+            { name: "United States", weight: 0.55, code: "US" },
+            { name: "United Kingdom", weight: 0.20, code: "GB" },
+            { name: "Canada", weight: 0.15, code: "CA" },
+            { name: "Australia", weight: 0.10, code: "AU" }
+          ]
+        }
+      }
+    };
+
+    const topPostsObj = row?.top_posts ? JSON.parse(row.top_posts) : [
+      {
+        post_id: `post_1`,
+        thumbnail: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&q=80&w=300",
+        link: `https://${platform}.com/p/post1`,
+        type: platform === "youtube" ? "video" : platform === "tiktok" ? "clip" : "reel",
+        text: "Building the future of marketing with Wobb! 🚀 #marketing #tech",
+        created: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+        stat: {
+          likes: 45000,
+          comments: 2100,
+          views: 350000
+        }
+      },
+      {
+        post_id: `post_2`,
+        thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=300",
+        link: `https://${platform}.com/p/post2`,
+        type: platform === "youtube" ? "video" : platform === "tiktok" ? "clip" : "image",
+        text: "Had a great time presenting at the tech summit today.",
+        created: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+        stat: {
+          likes: 32000,
+          comments: 1400,
+          views: 220000
+        }
+      }
+    ];
+
+    const similarUsersObj = row?.similar_users ? JSON.parse(row.similar_users) : [
+      {
+        user_id: `sim_1`,
+        username: `${platform === "youtube" ? "MrBeast6000" : platform === "tiktok" ? "khaby.lame" : "cristiano"}`,
+        fullname: `${platform === "youtube" ? "MrBeast" : platform === "tiktok" ? "Khabane Lame" : "Cristiano Ronaldo"}`,
+        picture: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150",
+        followers: 120000000
+      }
+    ];
     const nowIsoString = new Date().toISOString();
 
     // 3. Upsert data in SQLite database
