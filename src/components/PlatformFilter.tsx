@@ -47,7 +47,7 @@ export function PlatformFilter({
   onSearchChange,
 }: PlatformFilterProps) {
   return (
-    <div className="w-full flex flex-col md:flex-row gap-4 items-center mb-6">
+    <div className="w-full flex flex-col md:flex-row gap-4 items-center mb-6 animate-slide-down stagger-1">
       {/* Platform Buttons */}
       <div className="flex gap-2 p-1.5 bg-gray-100 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-gray-800/80 w-full md:w-auto overflow-x-auto justify-start select-none">
         {PLATFORMS.map((p) => {
@@ -71,7 +71,7 @@ export function PlatformFilter({
       </div>
 
       {/* Search Input Box */}
-      <div className="relative w-full flex-1 max-w-md">
+      <div className="relative w-full flex-1 max-w-md focus-ring rounded-xl">
         <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
           <Search className="w-4 h-4" />
         </span>
@@ -80,12 +80,12 @@ export function PlatformFilter({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={`Search by username or name in ${PlatformLabels[selected]}...`}
-          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950/60 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all text-gray-900 dark:text-white"
+          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950/60 text-sm placeholder-gray-400 focus:outline-none focus:ring-0 transition-all text-gray-900 dark:text-white"
         />
         {searchQuery && (
           <button
             onClick={() => onSearchChange("")}
-            className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

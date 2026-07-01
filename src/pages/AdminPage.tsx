@@ -148,7 +148,7 @@ export function AdminPage() {
     <Layout title="Admin Control Center">
       {!token ? (
         // Credentials validation form
-        <div className="max-w-md w-full mx-auto my-12 animate-fade-in">
+        <div className="max-w-md w-full mx-auto my-12 animate-scale-in">
           <div className="glass rounded-3xl p-6 md:p-8 border border-white/20 dark:border-gray-800/40 relative overflow-hidden shadow-xl text-left">
             
             <div className="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full blur-2xl pointer-events-none" />
@@ -156,7 +156,7 @@ export function AdminPage() {
 
             <div className="text-center mb-6">
               <div className="w-12 h-12 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-100 dark:border-red-900/30">
-                <ShieldAlert className="w-6 h-6" />
+                <ShieldAlert className="w-6 h-6 animate-gentle-pulse" />
               </div>
               <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 dark:text-white leading-tight">
                 Secure Admin Access
@@ -167,7 +167,7 @@ export function AdminPage() {
             </div>
 
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
-              <div>
+              <div className="focus-ring rounded-xl">
                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5 pl-1">
                   Operator Username
                 </label>
@@ -181,12 +181,12 @@ export function AdminPage() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="e.g. admin"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-sm font-medium focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all dark:text-white outline-none"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-sm font-medium focus:outline-none focus:ring-0 transition-all dark:text-white"
                   />
                 </div>
               </div>
 
-              <div>
+              <div className="focus-ring rounded-xl">
                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5 pl-1">
                   Security Passphrase
                 </label>
@@ -200,7 +200,7 @@ export function AdminPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-sm font-medium focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all dark:text-white outline-none"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-sm font-medium focus:outline-none focus:ring-0 transition-all dark:text-white"
                   />
                 </div>
               </div>
@@ -208,7 +208,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-red-650 hover:bg-red-700 disabled:bg-red-400 text-white font-bold text-sm shadow-md shadow-red-600/10 hover:shadow-red-600/25 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white font-bold text-sm shadow-md shadow-red-600/10 hover:shadow-red-600/25 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
               >
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -221,7 +221,7 @@ export function AdminPage() {
         </div>
       ) : (
         // Logged-in controller center dashboard
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start w-full animate-fade-in">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start w-full animate-scale-in">
           
           {/* Controls section */}
           <div className="flex flex-col gap-6 w-full text-left">
@@ -240,7 +240,7 @@ export function AdminPage() {
 
               <button
                 onClick={handleLogout}
-                className="w-full py-2.5 rounded-xl bg-gray-150 hover:bg-red-50 hover:text-red-500 dark:bg-gray-850 dark:text-gray-300 dark:hover:bg-red-950/20 text-xs font-bold transition-all duration-200 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-gray-150 hover:bg-red-55 dark:bg-gray-850 dark:text-gray-300 dark:hover:bg-red-950/20 text-xs font-bold transition-all duration-200 cursor-pointer"
               >
                 Terminate Session
               </button>
@@ -256,7 +256,7 @@ export function AdminPage() {
               </h3>
 
               <form onSubmit={handleChangePassword} className="flex flex-col gap-4 mt-2">
-                <div>
+                <div className="focus-ring rounded-xl">
                   <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
                     New Passphrase
                   </label>
@@ -266,14 +266,14 @@ export function AdminPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="e.g. admin9876"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-xs font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all dark:text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-950/50 text-xs font-medium focus:outline-none focus:ring-0 transition-all dark:text-white"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={changingPassword}
-                  className="w-full py-2 rounded-xl bg-indigo-650 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {changingPassword ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -304,7 +304,7 @@ export function AdminPage() {
                 <button
                   onClick={fetchEnv}
                   disabled={loadingEnv}
-                  className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-805 text-gray-400 hover:text-gray-605 dark:hover:text-gray-300 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl hover:bg-gray-105 dark:hover:bg-gray-805 text-gray-400 hover:text-gray-650 dark:hover:text-gray-300 transition-colors cursor-pointer"
                   title="Reload configuration"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingEnv ? "animate-spin" : ""}`} />
@@ -329,7 +329,7 @@ export function AdminPage() {
                     <button
                       onClick={handleSaveEnv}
                       disabled={savingEnv}
-                      className="px-5 py-2.5 rounded-xl bg-indigo-650 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
                     >
                       {savingEnv ? (
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

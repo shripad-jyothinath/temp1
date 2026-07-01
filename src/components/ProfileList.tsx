@@ -18,7 +18,7 @@ export function ProfileList({
   return (
     <div className="w-full flex flex-col gap-3">
       {profiles.length === 0 ? (
-        <div className="glass rounded-2xl p-12 text-center flex flex-col items-center justify-center">
+        <div className="glass rounded-2xl p-12 text-center flex flex-col items-center justify-center animate-scale-in">
           <div className="p-4 bg-gray-100 dark:bg-gray-900 rounded-full text-gray-400 mb-4">
             <Search className="w-6 h-6" />
           </div>
@@ -28,13 +28,14 @@ export function ProfileList({
           </p>
         </div>
       ) : (
-        profiles.map((profile) => (
+        profiles.map((profile, index) => (
           <ProfileCard
             key={profile.user_id}
             profile={profile}
             platform={platform}
             searchQuery={searchQuery}
             onProfileClick={onProfileClick}
+            index={index}
           />
         ))
       )}

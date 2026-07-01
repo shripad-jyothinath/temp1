@@ -1,6 +1,6 @@
 import { useInfluencerStore } from "@/store/useInfluencerStore";
 import { formatFollowers } from "@/utils/formatters";
-import { Users, TrendingUp, Layers, X } from "lucide-react";
+import { Users, TrendingUp, Layers, X, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 // Mini brand SVGs
@@ -42,7 +42,7 @@ export function CampaignSidebar() {
   }, {} as Record<string, number>);
 
   return (
-    <aside className="glass rounded-2xl p-5 w-full flex flex-col h-fit select-none">
+    <aside className="glass header-accent rounded-3xl p-5 w-full flex flex-col h-fit select-none animate-slide-in-right">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-extrabold text-base text-gray-900 dark:text-white flex items-center gap-2">
           <Layers className="w-4 h-4 text-indigo-500" />
@@ -51,7 +51,7 @@ export function CampaignSidebar() {
         {selectedInfluencers.length > 0 && (
           <button
             onClick={clearList}
-            className="text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors"
+            className="text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors cursor-pointer"
           >
             Clear All
           </button>
@@ -59,8 +59,11 @@ export function CampaignSidebar() {
       </div>
 
       {selectedInfluencers.length === 0 ? (
-        <div className="py-12 px-4 border border-dashed border-gray-200 dark:border-gray-800 rounded-xl text-center flex flex-col items-center justify-center">
-          <p className="text-sm text-gray-400 font-medium">No creators selected</p>
+        <div className="py-10 px-4 border border-dashed border-gray-200 dark:border-gray-800 rounded-xl text-center flex flex-col items-center justify-center animate-scale-in">
+          <div className="w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-950/20 text-indigo-500 flex items-center justify-center mb-3">
+            <Sparkles className="w-5 h-5 animate-gentle-pulse" />
+          </div>
+          <p className="text-sm text-gray-900 dark:text-white font-extrabold">No creators selected</p>
           <p className="text-xs text-gray-400 mt-1 max-w-[200px] leading-normal">
             Click "Add to List" on creator cards to start building your campaign list.
           </p>
@@ -69,32 +72,32 @@ export function CampaignSidebar() {
         <div className="flex flex-col gap-4">
           {/* Metrics summary */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-gray-50/50 dark:bg-gray-900/30 border border-gray-150 dark:border-gray-800/60 p-3 rounded-xl text-left">
+            <div className="bg-gray-50/50 dark:bg-gray-900/30 border border-gray-150 dark:border-gray-800/60 p-3 rounded-xl text-left metric-glow transition-all duration-300">
               <span className="text-[10px] text-gray-400 font-bold block mb-1 uppercase tracking-wider flex items-center gap-1">
-                <Users className="w-3 h-3 text-indigo-500" />
+                <Users className="w-3.5 h-3.5 text-indigo-500" />
                 Est. Reach
               </span>
-              <span className="font-extrabold text-sm text-gray-900 dark:text-white">
+              <span className="font-extrabold text-sm text-gray-900 dark:text-white block mt-0.5">
                 {formatFollowers(totalReach)}
               </span>
             </div>
-            <div className="bg-gray-50/50 dark:bg-gray-900/30 border border-gray-150 dark:border-gray-800/60 p-3 rounded-xl text-left">
+            <div className="bg-gray-50/50 dark:bg-gray-900/30 border border-gray-150 dark:border-gray-800/60 p-3 rounded-xl text-left metric-glow transition-all duration-300">
               <span className="text-[10px] text-gray-400 font-bold block mb-1 uppercase tracking-wider flex items-center gap-1">
-                <TrendingUp className="w-3 h-3 text-emerald-500" />
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
                 Avg. Eng. Rate
               </span>
-              <span className="font-extrabold text-sm text-gray-900 dark:text-white">
+              <span className="font-extrabold text-sm text-gray-900 dark:text-white block mt-0.5">
                 {(avgER * 100).toFixed(2)}%
               </span>
             </div>
           </div>
 
           {/* Platform breakdown */}
-          <div className="flex flex-wrap gap-1.5 py-1 border-y border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap gap-1.5 py-1.5 border-y border-gray-100 dark:border-gray-800/80">
             {Object.entries(platformCounts).map(([platform, count]) => (
               <span
                 key={platform}
-                className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize"
+                className="flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize border border-gray-150 dark:border-gray-750"
               >
                 {PlatformIconSmall[platform as keyof typeof PlatformIconSmall]}
                 <span>{count}</span>
@@ -107,7 +110,7 @@ export function CampaignSidebar() {
             {selectedInfluencers.map((creator) => (
               <div
                 key={creator.user_id}
-                className="flex items-center justify-between gap-3 p-2 rounded-xl bg-white/40 dark:bg-gray-950/20 border border-gray-100/50 dark:border-gray-800/40 hover:border-gray-200 dark:hover:border-gray-850 hover:bg-white/80 dark:hover:bg-gray-900/50 transition-all duration-200 group"
+                className="flex items-center justify-between gap-3 p-2 rounded-xl bg-white/40 dark:bg-gray-950/20 border border-gray-100/50 dark:border-gray-800/40 hover:border-gray-200 dark:hover:border-gray-850 hover:bg-white/80 dark:hover:bg-gray-900/50 transition-all duration-200 group animate-slide-up"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <img
@@ -122,7 +125,7 @@ export function CampaignSidebar() {
                     >
                       @{creator.username}
                     </Link>
-                    <span className="text-[10px] text-gray-400 font-semibold">
+                    <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
                       {formatFollowers(creator.followers)}
                     </span>
                   </div>
@@ -130,7 +133,7 @@ export function CampaignSidebar() {
 
                 <button
                   onClick={() => removeInfluencer(creator.user_id)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer"
                   title="Remove"
                 >
                   <X className="w-3.5 h-3.5" />

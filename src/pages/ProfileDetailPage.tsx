@@ -28,6 +28,7 @@ export function ProfileDetailPage() {
     ? platformParam
     : "unknown";
   const platform = (platformKey !== "unknown") ? platformKey : undefined;
+  
   // TanStack Query client-side cache-first detail fetch
   const { data: profileData, isLoading, isError, error } = useQuery({
     queryKey: ["profile", username],
@@ -40,9 +41,9 @@ export function ProfileDetailPage() {
   if (!username) {
     return (
       <Layout>
-        <div className="glass rounded-2xl p-8 text-center max-w-md mx-auto my-8">
+        <div className="glass rounded-2xl p-8 text-center max-w-md mx-auto my-8 animate-scale-in">
           <p className="text-red-500 font-bold mb-4">Invalid profile username.</p>
-          <Link to="/" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md">
+          <Link to="/" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md cursor-pointer">
             Go back to search
           </Link>
         </div>
@@ -55,7 +56,7 @@ export function ProfileDetailPage() {
       <Layout title={`@${username}`}>
         <div className="flex flex-col items-center justify-center py-20">
           <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-gray-400 font-medium text-sm">Loading creator intelligence...</p>
+          <p className="text-gray-400 font-medium text-sm animate-pulse">Loading creator intelligence...</p>
         </div>
       </Layout>
     );
@@ -64,11 +65,11 @@ export function ProfileDetailPage() {
   if (isError || !profileData) {
     return (
       <Layout title={`@${username}`}>
-        <div className="glass rounded-2xl p-8 text-center max-w-md mx-auto my-8">
+        <div className="glass rounded-2xl p-8 text-center max-w-md mx-auto my-8 animate-scale-in">
           <p className="text-red-500 font-bold mb-4">
             {error instanceof Error ? error.message : `Could not retrieve details for @${username}.`}
           </p>
-          <Link to="/" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md">
+          <Link to="/" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md cursor-pointer">
             Back to search
           </Link>
         </div>
@@ -119,10 +120,10 @@ export function ProfileDetailPage() {
   return (
     <Layout>
       {/* Back button link */}
-      <div className="mb-6">
+      <div className="mb-6 animate-slide-down">
         <Link 
           to="/" 
-          className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 hover:text-indigo-500 dark:text-gray-400 dark:hover:text-indigo-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-indigo-500 dark:text-gray-400 dark:hover:text-indigo-400 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Search</span>
@@ -135,7 +136,9 @@ export function ProfileDetailPage() {
         <div className="lg:col-span-2 flex flex-col gap-6 w-full">
           
           {/* Header Card */}
-          <div className="glass rounded-3xl p-6 md:p-8 text-left relative overflow-hidden">
+          <div className="glass rounded-3xl p-6 md:p-8 text-left relative overflow-hidden animate-slide-up stagger-1">
+            <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+            
             <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
               
               <div className="flex gap-4 md:gap-6 items-center min-w-0">
@@ -169,7 +172,7 @@ export function ProfileDetailPage() {
               <div className="flex flex-row md:flex-col gap-2 w-full md:w-auto">
                 <button
                   onClick={handleAddRemove}
-                  className={`flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border text-sm font-bold w-full md:w-44 shadow-sm select-none transition-all duration-300 ${
+                  className={`flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border text-sm font-bold w-full md:w-44 shadow-sm select-none transition-all duration-300 cursor-pointer ${
                     isSelected
                       ? "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-900/40 group/btn"
                       : "bg-indigo-600 text-white border-transparent hover:bg-indigo-700 hover:shadow-lg hover:shadow-indigo-600/10 active:scale-95"
@@ -195,7 +198,7 @@ export function ProfileDetailPage() {
                     href={user.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950/40 text-gray-700 dark:text-gray-300 text-sm font-bold w-full md:w-44 hover:bg-gray-50 dark:hover:bg-gray-900/40 transition-all duration-200"
+                    className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950/40 text-gray-700 dark:text-gray-300 text-sm font-bold w-full md:w-44 hover:bg-gray-50 dark:hover:bg-gray-900/40 transition-all duration-200 cursor-pointer"
                   >
                     <span>View Profile</span>
                   </a>
@@ -215,64 +218,64 @@ export function ProfileDetailPage() {
           </div>
 
           {/* Performance Metrics Cards */}
-          <div>
+          <div className="animate-slide-up stagger-2">
             <h3 className="font-extrabold text-lg text-gray-900 dark:text-white mb-4 px-1">Performance Overview</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
               
-              <div className="glass p-4 rounded-2xl">
+              <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                 <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Followers</span>
-                <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                   {formatFollowers(user.followers)}
                 </span>
               </div>
 
-              <div className="glass p-4 rounded-2xl">
+              <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                 <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Engagement Rate</span>
-                <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                   {formatEngagementRate(user.engagement_rate)}
                 </span>
               </div>
 
               {user.posts_count !== undefined && (
-                <div className="glass p-4 rounded-2xl">
+                <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                   <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Total Posts</span>
-                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                     {user.posts_count.toLocaleString()}
                   </span>
                 </div>
               )}
 
               {user.engagements !== undefined && (
-                <div className="glass p-4 rounded-2xl">
+                <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                   <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Est. Engagements</span>
-                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                     {formatFollowers(user.engagements)}
                   </span>
                 </div>
               )}
 
               {user.avg_likes !== undefined && (
-                <div className="glass p-4 rounded-2xl">
+                <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                   <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Avg. Likes</span>
-                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                     {formatFollowers(user.avg_likes)}
                   </span>
                 </div>
               )}
 
               {user.avg_comments !== undefined && (
-                <div className="glass p-4 rounded-2xl">
+                <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                   <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Avg. Comments</span>
-                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                     {formatFollowers(user.avg_comments)}
                   </span>
                 </div>
               )}
 
               {user.avg_views !== undefined && user.avg_views > 0 && (
-                <div className="glass p-4 rounded-2xl">
+                <div className="glass p-4 rounded-2xl metric-glow transition-all duration-300">
                   <span className="text-[10px] font-bold text-gray-400 block mb-1 uppercase tracking-wider">Avg. Views</span>
-                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white">
+                  <span className="text-lg md:text-xl font-extrabold text-gray-900 dark:text-white block mt-0.5">
                     {formatFollowers(user.avg_views)}
                   </span>
                 </div>
@@ -283,7 +286,7 @@ export function ProfileDetailPage() {
 
           {/* Top Performing Content (Grid) */}
           {topPosts.length > 0 && (
-            <div>
+            <div className="animate-slide-up stagger-3">
               <h3 className="font-extrabold text-lg text-gray-900 dark:text-white mb-4 px-1">Top Performing Content</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {topPosts.slice(0, 3).map((post, idx) => (
@@ -292,7 +295,7 @@ export function ProfileDetailPage() {
                     href={post.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group flex flex-col"
+                    className="glass rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group flex flex-col cursor-pointer"
                   >
                     {/* Thumbnail area with overlay */}
                     <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-gray-900">
@@ -345,7 +348,7 @@ export function ProfileDetailPage() {
         </div>
 
         {/* RIGHT COLUMN: Audience Insights & Similar Creators */}
-        <div className="flex flex-col gap-6 w-full text-left">
+        <div className="flex flex-col gap-6 w-full text-left animate-slide-in-right stagger-2">
           
           {/* Audience Insights Card */}
           {audienceFollowers && (
@@ -365,9 +368,9 @@ export function ProfileDetailPage() {
                   <span className="text-indigo-500">Male {(maleSplit * 100).toFixed(0)}%</span>
                   <span className="text-pink-500">Female {(femaleSplit * 100).toFixed(0)}%</span>
                 </div>
-                <div className="w-full h-3 rounded-full overflow-hidden flex bg-gray-200 dark:bg-gray-800">
-                  <div className="bg-indigo-500 h-full" style={{ width: `${maleSplit * 100}%` }}></div>
-                  <div className="bg-pink-500 h-full flex-1"></div>
+                <div className="w-full h-3 rounded-full overflow-hidden flex bg-gray-250 dark:bg-gray-800">
+                  <div className="bar-gradient-indigo h-full" style={{ width: `${maleSplit * 100}%` }}></div>
+                  <div className="bg-gradient-to-r from-pink-500 to-rose-450 h-full flex-1"></div>
                 </div>
               </div>
 
@@ -381,7 +384,7 @@ export function ProfileDetailPage() {
                         <span className="w-10 text-gray-500 text-right">{age.code}</span>
                         <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                           <div 
-                            className="bg-purple-500 h-full rounded-full" 
+                            className="bar-gradient-purple h-full rounded-full" 
                             style={{ width: `${age.weight * 100}%` }}
                           ></div>
                         </div>
@@ -402,7 +405,7 @@ export function ProfileDetailPage() {
                         <span className="w-20 text-gray-700 dark:text-gray-300 truncate font-bold">{country.name}</span>
                         <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                           <div 
-                            className="bg-emerald-500 h-full rounded-full" 
+                            className="bar-gradient-emerald h-full rounded-full" 
                             style={{ width: `${country.weight * 100}%` }}
                           ></div>
                         </div>
@@ -429,7 +432,7 @@ export function ProfileDetailPage() {
                   <Link
                     key={creator.user_id}
                     to={`/profile/${creator.username}?platform=${platform}`}
-                    className="flex items-center justify-between p-2 rounded-xl bg-white/40 dark:bg-gray-950/20 border border-gray-100/50 dark:border-gray-850/40 hover:border-indigo-200 dark:hover:border-indigo-900 hover:bg-white/80 dark:hover:bg-gray-900/50 transition-all duration-200"
+                    className="flex items-center justify-between p-2 rounded-xl bg-white/40 dark:bg-gray-950/20 border border-gray-100/50 dark:border-gray-850/40 hover:border-indigo-200 dark:hover:border-indigo-900 hover:bg-white/80 dark:hover:bg-gray-900/50 transition-all duration-200 cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <img

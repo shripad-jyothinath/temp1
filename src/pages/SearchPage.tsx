@@ -63,7 +63,7 @@ export function SearchPage() {
 
   // Local filtering matching either username or fullname
   const filtered = allProfiles.filter(p => 
-    p.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (p.username || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
     (p.fullname && p.fullname.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
@@ -101,7 +101,7 @@ export function SearchPage() {
 
   return (
     <Layout title="Explore Creators">
-      <p className="text-gray-500 dark:text-gray-400 -mt-4 mb-6 text-sm font-medium">
+      <p className="text-gray-500 dark:text-gray-400 -mt-4 mb-6 text-sm font-medium animate-slide-up stagger-1">
         Discover and analyze top creators across Instagram, YouTube, and TikTok to build your campaign.
       </p>
 
@@ -118,7 +118,7 @@ export function SearchPage() {
             onSearchChange={setSearchQuery}
           />
 
-          <div className="flex justify-between items-center px-1 mb-1">
+          <div className="flex justify-between items-center px-1 mb-1 animate-fade-in stagger-2">
             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
               {isLoading ? "Fetching creators..." : `Showing ${paginatedProfiles.length} of ${filtered.length} on ${platform}`}
             </p>
@@ -144,7 +144,7 @@ export function SearchPage() {
               {visibleCount < filtered.length && (
                 <button
                   onClick={() => setVisibleCount(prev => Math.min(prev + 10, 100))}
-                  className="w-full py-3 rounded-2xl border border-dashed border-gray-300 dark:border-gray-800 hover:border-indigo-500 text-xs font-bold text-gray-500 hover:text-indigo-500 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-2xl border border-dashed border-gray-300 dark:border-gray-800 hover:border-indigo-500 hover:text-indigo-500 dark:hover:border-indigo-400 dark:hover:text-indigo-400 text-xs font-bold text-gray-500 transition-colors cursor-pointer animate-fade-in"
                 >
                   Load More Profiles (10 by 10)
                 </button>
@@ -152,7 +152,10 @@ export function SearchPage() {
             </div>
           ) : (
             // Search Not Found / Fallback to Apify Scraper Card
-            <div className="glass rounded-3xl p-8 border border-white/20 dark:border-gray-800/40 text-center flex flex-col items-center gap-4 animate-fade-in">
+            <div className="glass rounded-3xl p-8 border border-white/20 dark:border-gray-800/40 text-center flex flex-col items-center gap-4 animate-scale-in relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+              
               <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-500 rounded-full flex items-center justify-center">
                 <svg className="w-6 h-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -170,7 +173,7 @@ export function SearchPage() {
               <button
                 onClick={handleImportLive}
                 disabled={scraping}
-                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/25 transition-all cursor-pointer flex items-center gap-2"
               >
                 {scraping ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -190,4 +193,5 @@ export function SearchPage() {
     </Layout>
   );
 }
+
 export default SearchPage;

@@ -11,6 +11,7 @@ interface ProfileCardProps {
   platform: Platform;
   searchQuery: string;
   onProfileClick?: (username: string) => void;
+  index?: number;
 }
 
 // Minimal brand SVGs for overlays
@@ -38,11 +39,18 @@ const PlatformMiniBadges = {
   ),
 };
 
+const avatarRingClass: Record<Platform, string> = {
+  instagram: "avatar-ring-instagram",
+  youtube: "avatar-ring-youtube",
+  tiktok: "avatar-ring-tiktok",
+};
+
 export function ProfileCard({
   profile,
   platform,
   searchQuery,
   onProfileClick,
+  index = 0,
 }: ProfileCardProps) {
   const navigate = useNavigate();
   const { selectedInfluencers, addInfluencer, removeInfluencer, token, setAuthModalOpen } = useInfluencerStore();
@@ -70,10 +78,13 @@ export function ProfileCard({
     }
   };
 
+  // Clamp index for stagger class (max 10)
+  const staggerClass = `stagger-${Math.min(index + 1, 10)}`;
+
   return (
     <div
       onClick={handleCardClick}
-      className="glass group flex items-center justify-between gap-4 p-4 rounded-2xl cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-white/90 dark:hover:bg-gray-900/80 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 w-full"
+      className={`glass card-gradient-hover group flex items-center justify-between gap-4 p-4 rounded-2xl cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-white/90 dark:hover:bg-gray-900/80 hover:-translate-y-0.5 transition-all duration-300 w-full animate-slide-up ${staggerClass}`}
       data-search={searchQuery}
     >
       <div className="flex items-center gap-4 min-w-0">
@@ -83,7 +94,7 @@ export function ProfileCard({
             src={profile.picture}
             alt={profile.fullname}
             loading="lazy"
-            className="w-14 h-14 rounded-full border border-gray-200 dark:border-gray-800 object-cover group-hover:scale-105 transition-transform duration-300"
+            className={`w-14 h-14 rounded-full object-cover group-hover:scale-105 transition-transform duration-300 ${avatarRingClass[platform]}`}
           />
           {PlatformMiniBadges[platform]}
         </div>
@@ -104,7 +115,7 @@ export function ProfileCard({
               {formatFollowers(profile.followers)} followers
             </span>
             {profile.engagement_rate !== undefined && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30 shadow-sm">
                 {(profile.engagement_rate * 100).toFixed(2)}% ER
               </span>
             )}
