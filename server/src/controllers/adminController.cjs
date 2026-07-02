@@ -92,6 +92,7 @@ async function changeAdminPassword(req, res) {
 
 /**
  * Reads the server .env configuration file and returns its content.
+ * Masks sensitive keys (like JWT_SECRET and APIFY_TOKEN) for security.
  */
 async function getEnvFile(req, res) {
   try {
@@ -99,9 +100,26 @@ async function getEnvFile(req, res) {
     if (fs.existsSync(envPath)) {
       content = await fs.promises.readFile(envPath, "utf-8");
     }
+    
+    // Mask sensitive environment variables
+    const lines = content.split("\n");
+    const maskedLines = lines.map(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return line;
+      
+      const parts = line.split("=");
+      if (parts.length >= 2) {
+        const key = parts[0].trim();
+        if (key === "JWT_SECRET" || key === "APIFY_TOKEN") {
+          return `${key}=********`;
+        }
+      }
+      return line;
+    });
+
     return res.status(200).json({
       success: true,
-      content,
+      content: maskedLines.join("\n"),
     });
   } catch (error) {
     console.error("[Admin Controller] Read env error:", error);
@@ -111,6 +129,7 @@ async function getEnvFile(req, res) {
 
 /**
  * Writes updated environment variables back to the .env file and reloads dotenv.
+ * Preserves existing values for masked keys if submitted as '********'.
  */
 async function updateEnvFile(req, res) {
   const { content } = req.body;
@@ -120,14 +139,52 @@ async function updateEnvFile(req, res) {
   }
 
   try {
-    await fs.promises.writeFile(envPath, content, "utf-8");
+    let existingContent = "";
+    if (fs.existsSync(envPath)) {
+      existingContent = await fs.promises.readFile(envPath, "utf-8");
+    }
+
+    // Parse existing keys and values
+    const existingMap = new Map();
+    existingContent.split("\n").forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return;
+      const parts = line.split("=");
+      if (parts.length >= 2) {
+        const key = parts[0].trim();
+        const value = parts.slice(1).join("=").trim();
+        existingMap.set(key, value);
+      }
+    });
+
+    // Parse submitted lines
+    const lines = content.split("\n");
+    const updatedLines = lines.map(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return line;
+      
+      const parts = line.split("=");
+      if (parts.length >= 2) {
+        const key = parts[0].trim();
+        const value = parts.slice(1).join("=").trim();
+        
+        // If value is masked, restore the original value
+        if (value === "********") {
+          const originalValue = existingMap.get(key) || "";
+          return `${key}=${originalValue}`;
+        }
+      }
+      return line;
+    });
+
+    await fs.promises.writeFile(envPath, updatedLines.join("\n"), "utf-8");
 
     // Dynamic reload of dotenv parameters in active memory
     dotenv.config();
 
     return res.status(200).json({
       success: true,
-      message: "Server environment variables saved and reloaded successfully.",
+      message: "Server environment variables saved and reloaded successfully (sensitive values preserved).",
     });
   } catch (error) {
     console.error("[Admin Controller] Save env error:", error);

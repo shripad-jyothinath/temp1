@@ -18,6 +18,28 @@ export function AuthModal() {
     setError("");
     setLoading(true);
 
+    if (isSignUp) {
+      const usernameRegex = /^[a-zA-Z0-9_]+$/;
+      if (!usernameRegex.test(username)) {
+        setError("Username can only contain alphanumeric characters and underscores.");
+        toast.error("Username can only contain alphanumeric characters and underscores.");
+        setLoading(false);
+        return;
+      }
+      if (username.length < 3) {
+        setError("Username must be at least 3 characters.");
+        toast.error("Username must be at least 3 characters.");
+        setLoading(false);
+        return;
+      }
+      if (password.length < 8) {
+        setError("Password must be at least 8 characters.");
+        toast.error("Password must be at least 8 characters.");
+        setLoading(false);
+        return;
+      }
+    }
+
     const baseApi = import.meta.env.VITE_API_URL || "http://localhost:5000";
     const url = isSignUp 
       ? `${baseApi}/api/auth/signup` 

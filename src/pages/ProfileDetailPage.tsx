@@ -34,6 +34,8 @@ export function ProfileDetailPage() {
     queryKey: ["profile", username, platform],
     queryFn: () => api.fetchProfileDetails(username!, platform),
     enabled: !!username,
+    staleTime: 5 * 60 * 1000, // Keep data fresh for 5 minutes
+    gcTime: 10 * 60 * 1000,   // Cache data in memory for 10 minutes
   });
 
   const { selectedInfluencers, addInfluencer, removeInfluencer, token, setAuthModalOpen } = useInfluencerStore();

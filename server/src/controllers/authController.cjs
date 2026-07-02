@@ -15,10 +15,18 @@ async function signup(req, res) {
 
   const cleanUsername = username.trim().toLowerCase();
 
-  if (cleanUsername.length < 3 || password.length < 4) {
+  const usernameRegex = /^[a-zA-Z0-9_]+$/;
+  if (!usernameRegex.test(cleanUsername)) {
     return res.status(400).json({
       success: false,
-      message: "Username must be at least 3 characters and password at least 4 characters."
+      message: "Username can only contain alphanumeric characters and underscores."
+    });
+  }
+
+  if (cleanUsername.length < 3 || password.length < 8) {
+    return res.status(400).json({
+      success: false,
+      message: "Username must be at least 3 characters and password must be at least 8 characters."
     });
   }
 
