@@ -19,7 +19,7 @@ export function extractProfiles(platform: Platform): UserProfileSummary[] {
     const p = item.account.user_profile;
     return {
       ...p,
-      username: p.username || p.handle || (p as any).custom_name || "creator"
+      username: p.username || p.handle || (p as unknown as Record<string, string>).custom_name || "creator"
     };
   });
 }

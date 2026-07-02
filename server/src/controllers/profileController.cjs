@@ -144,15 +144,36 @@ async function getProfileDetails(req, res) {
       }
     ];
 
-    const similarUsersObj = row?.similar_users ? JSON.parse(row.similar_users) : [
-      {
-        user_id: `sim_1`,
-        username: `${platform === "youtube" ? "MrBeast6000" : platform === "tiktok" ? "khaby.lame" : "cristiano"}`,
-        fullname: `${platform === "youtube" ? "MrBeast" : platform === "tiktok" ? "Khabane Lame" : "Cristiano Ronaldo"}`,
-        picture: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150",
-        followers: 120000000
-      }
-    ];
+    const defaultSimilar = {
+      youtube: [
+        { username: "tseries", fullname: "T-Series", followers: 260000000 },
+        { username: "mrbeast", fullname: "MrBeast", followers: 240000000 },
+        { username: "pewdiepie", fullname: "PewDiePie", followers: 111000000 }
+      ],
+      tiktok: [
+        { username: "khaby.lame", fullname: "Khabane Lame", followers: 161000000 },
+        { username: "bellapoarch", fullname: "Bella Poarch", followers: 93000000 },
+        { username: "charlidamelio", fullname: "Charli D'Amelio", followers: 151000000 }
+      ],
+      instagram: [
+        { username: "cristiano", fullname: "Cristiano Ronaldo", followers: 620000000 },
+        { username: "leomessi", fullname: "Leo Messi", followers: 500000000 },
+        { username: "selenagomez", fullname: "Selena Gomez", followers: 430000000 }
+      ]
+    };
+
+    const candidates = defaultSimilar[platform] || defaultSimilar.instagram;
+    const filteredCandidates = candidates.filter(
+      (c) => c.username.toLowerCase() !== username.toLowerCase()
+    );
+
+    const similarUsersObj = row?.similar_users ? JSON.parse(row.similar_users) : filteredCandidates.map((c, idx) => ({
+      user_id: `sim_${idx}_${Date.now()}`,
+      username: c.username,
+      fullname: c.fullname,
+      picture: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150",
+      followers: c.followers
+    }));
     const nowIsoString = new Date().toISOString();
 
     // 3. Upsert data in SQLite database

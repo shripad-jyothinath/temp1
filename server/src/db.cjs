@@ -63,11 +63,23 @@ async function initDb() {
     );
   `);
 
+  // Check if admins table has old schema
+  try {
+    const columns = await db.all("PRAGMA table_info(admins)");
+    const hasOldColumn = columns.some((col) => col.name === "hashed_username");
+    if (hasOldColumn) {
+      console.log("[SQLite] Migrating admins table to support plaintext usernames...");
+      await db.exec("DROP TABLE admins");
+    }
+  } catch (err) {
+    // admins table might not exist yet, which is fine
+  }
+
   // Create admins table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS admins (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      hashed_username TEXT NOT NULL,
+      username TEXT NOT NULL UNIQUE,
       hashed_password TEXT NOT NULL
     );
   `);
@@ -75,13 +87,13 @@ async function initDb() {
   // Auto-seed default admin account if empty
   const adminCount = await db.get("SELECT COUNT(*) as count FROM admins");
   if (adminCount.count === 0) {
-    const hashedUsername = await bcrypt.hash("admin", 10);
+    const defaultUsername = "admin";
     const hashedPassword = await bcrypt.hash("admin1234", 10);
     await db.run(
-      "INSERT INTO admins (hashed_username, hashed_password) VALUES (?, ?)",
-      [hashedUsername, hashedPassword]
+      "INSERT INTO admins (username, hashed_password) VALUES (?, ?)",
+      [defaultUsername, hashedPassword]
     );
-    console.log("[SQLite] Seeded default admin credentials successfully (both hashed via bcrypt).");
+    console.log("[SQLite] Seeded default admin credentials: admin / admin1234");
   }
 
   console.log("[SQLite] Database connection established and tables verified.");

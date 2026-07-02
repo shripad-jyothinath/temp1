@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv");
 const { getDb } = require("../db.cjs");
-const { JWT_SECRET } = require("../middleware/authMiddleware.cjs");
+const { getJwtSecret } = require("../middleware/authMiddleware.cjs");
 
 // Resolves the absolute path to the .env file in the server root
 const envPath = path.resolve(process.cwd(), ".env");
@@ -21,24 +21,23 @@ async function adminLogin(req, res) {
 
   try {
     const db = await getDb();
-    const admin = await db.get("SELECT * FROM admins LIMIT 1");
+    // Retrieve admin by username directly to avoid username-bcrypting DoS risks
+    const admin = await db.get("SELECT * FROM admins WHERE username = ?", username.toLowerCase());
 
     if (!admin) {
-      return res.status(500).json({ success: false, message: "Admin account has not been initialized." });
+      return res.status(401).json({ success: false, message: "Invalid admin credentials." });
     }
 
-    // Compare both username and password via bcryptjs
-    const userMatch = await bcrypt.compare(username.toLowerCase(), admin.hashed_username);
     const passMatch = await bcrypt.compare(password, admin.hashed_password);
 
-    if (!userMatch || !passMatch) {
+    if (!passMatch) {
       return res.status(401).json({ success: false, message: "Invalid admin credentials." });
     }
 
     // Issue JWT with admin claims
     const token = jwt.sign(
       { username: "admin", isAdmin: true },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 

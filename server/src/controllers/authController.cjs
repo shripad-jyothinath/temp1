@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { getDb } = require("../db.cjs");
-const { JWT_SECRET } = require("../middleware/authMiddleware.cjs");
+const { getJwtSecret } = require("../middleware/authMiddleware.cjs");
 
 /**
  * Handles new user signups. Hashes password and returns a JWT credentials payload.
@@ -38,7 +38,7 @@ async function signup(req, res) {
     await db.run("INSERT INTO users (username, password) VALUES (?, ?)", [cleanUsername, hashedPassword]);
 
     // Issue JWT access token
-    const token = jwt.sign({ username: cleanUsername }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ username: cleanUsername }, getJwtSecret(), { expiresIn: "7d" });
 
     return res.status(201).json({
       success: true,
@@ -80,7 +80,7 @@ async function login(req, res) {
     }
 
     // Issue JWT access token
-    const token = jwt.sign({ username: cleanUsername }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ username: cleanUsername }, getJwtSecret(), { expiresIn: "7d" });
 
     return res.status(200).json({
       success: true,

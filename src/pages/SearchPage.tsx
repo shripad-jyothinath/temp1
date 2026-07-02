@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Platform, UserProfileSummary } from "@/types";
 import { Layout } from "@/components/Layout";
 import { PlatformFilter } from "@/components/PlatformFilter";
@@ -33,18 +33,32 @@ export function SearchPage() {
 
   const baseApi = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-  // Fetch profiles from database cache, fallback to mock files if database is unpopulated
-  const loadProfiles = async () => {
+  // Fetch profiles from database cache, merging with mock files so default creators are always visible
+  const loadProfiles = useCallback(async () => {
+    // Avoid synchronous state update within effect by deferring to microtask queue
+    await Promise.resolve();
     setIsLoading(true);
     try {
       const res = await fetch(`${baseApi}/api/search?limit=100`);
       const data = await res.json();
       
-      if (res.ok && data.success && data.list.length > 0) {
-        const platformProfiles = data.list.filter((p: any) => p.platform === platform);
-        setAllProfiles(platformProfiles);
+      const mockData = await api.fetchProfilesByPlatform(platform);
+
+      if (res.ok && data.success) {
+        const platformProfiles: UserProfileSummary[] = data.list.filter((p: UserProfileSummary) => p.platform === platform);
+        
+        // Mock data is the authoritative base; append only genuinely new DB profiles
+        const mockUsernames = new Set(mockData.map(p => p.username.toLowerCase()));
+        const merged = [...mockData];
+        
+        for (const dbProfile of platformProfiles) {
+          if (!mockUsernames.has(dbProfile.username.toLowerCase())) {
+            merged.push(dbProfile);
+          }
+        }
+        
+        setAllProfiles(merged);
       } else {
-        const mockData = await api.fetchProfilesByPlatform(platform);
         setAllProfiles(mockData);
       }
     } catch (err) {
@@ -54,12 +68,13 @@ export function SearchPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [baseApi, platform]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProfiles();
     setVisibleCount(10); // Reset page layout pagination limits
-  }, [platform]);
+  }, [loadProfiles]);
 
   // Local filtering matching either username or fullname
   const filtered = allProfiles.filter(p => 

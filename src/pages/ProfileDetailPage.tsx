@@ -31,8 +31,8 @@ export function ProfileDetailPage() {
   
   // TanStack Query client-side cache-first detail fetch
   const { data: profileData, isLoading, isError, error } = useQuery({
-    queryKey: ["profile", username],
-    queryFn: () => api.fetchProfileDetails(username!),
+    queryKey: ["profile", username, platform],
+    queryFn: () => api.fetchProfileDetails(username!, platform),
     enabled: !!username,
   });
 

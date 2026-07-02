@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 
-const JWT_SECRET = process.env.JWT_SECRET || "wobb_fallback_jwt_secret_key";
+function getJwtSecret() {
+  return process.env.JWT_SECRET || "wobb_fallback_jwt_secret_key";
+}
 
 /**
  * Express middleware that checks the Authorization header for a valid Bearer JWT.
@@ -16,7 +18,7 @@ function authenticateToken(req, res, next) {
     });
   }
 
-  jwt.verify(token, JWT_SECRET, (err, decodedUser) => {
+  jwt.verify(token, getJwtSecret(), (err, decodedUser) => {
     if (err) {
       return res.status(403).json({
         success: false,
@@ -30,5 +32,5 @@ function authenticateToken(req, res, next) {
 
 module.exports = {
   authenticateToken,
-  JWT_SECRET,
+  getJwtSecret,
 };

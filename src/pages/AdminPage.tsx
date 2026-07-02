@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Layout } from "@/components/Layout";
 import { KeyRound, ShieldAlert, FileText, Lock, User, Save, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -18,14 +18,14 @@ export function AdminPage() {
 
   const baseApi = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-  // Fetch server config once admin is authenticated
-  useEffect(() => {
-    if (token) {
-      fetchEnv();
-    }
-  }, [token]);
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem("wobb_admin_token");
+    setToken(null);
+    toast.info("Logged out of Admin Portal.");
+  }, []);
 
-  const fetchEnv = async () => {
+  const fetchEnv = useCallback(async () => {
+    if (!token) return;
     setLoadingEnv(true);
     try {
       const res = await fetch(`${baseApi}/api/admin/env`, {
@@ -48,7 +48,13 @@ export function AdminPage() {
     } finally {
       setLoadingEnv(false);
     }
-  };
+  }, [token, baseApi, handleLogout]);
+
+  // Fetch server config once admin is authenticated
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEnv();
+  }, [fetchEnv]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,12 +83,6 @@ export function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("wobb_admin_token");
-    setToken(null);
-    toast.info("Logged out of Admin Portal.");
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {

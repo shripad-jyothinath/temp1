@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const { JWT_SECRET } = require("./authMiddleware.cjs");
+const { getJwtSecret } = require("./authMiddleware.cjs");
 
 /**
  * Checks for a valid JWT Bearer token and validates that decodedUser.isAdmin is true.
@@ -15,7 +15,7 @@ function authenticateAdminToken(req, res, next) {
     });
   }
 
-  jwt.verify(token, JWT_SECRET, (err, decodedUser) => {
+  jwt.verify(token, getJwtSecret(), (err, decodedUser) => {
     if (err) {
       return res.status(403).json({
         success: false,
